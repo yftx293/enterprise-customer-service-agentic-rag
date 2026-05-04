@@ -4,7 +4,7 @@ Graph-based workflow for the assistant.
 
 from functools import partial
 
-from langchain.globals import set_debug
+from langchain_core.globals import set_debug
 from langgraph.graph import END, START, StateGraph
 
 # local imports
