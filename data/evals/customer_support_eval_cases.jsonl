@@ -1,0 +1,6 @@
+{"case_id":"case_001","question":"退款多久到账？","expected_on_topic":"Yes","expected_source_type":"policy","expected_need_ticket":true,"expected_ticket_category":"售后退款","expected_order_id":null}
+{"case_id":"case_002","question":"产品部署失败，数据库连接超时怎么办？","expected_on_topic":"Yes","expected_source_type":"product_doc","expected_need_ticket":true,"expected_ticket_category":"技术支持","expected_order_id":null}
+{"case_id":"case_003","question":"用户投诉客服服务态度不好应该怎么处理？","expected_on_topic":"Yes","expected_source_type":"historical_ticket","expected_need_ticket":true,"expected_ticket_category":"客户投诉","expected_order_id":null}
+{"case_id":"case_004","question":"我的订单ORD10001三天没有发货怎么办？","expected_on_topic":"Yes","expected_source_type":"faq","expected_need_ticket":true,"expected_ticket_category":"物流催发","expected_order_id":"ORD10001"}
+{"case_id":"case_005","question":"发票怎么申请？","expected_on_topic":"Yes","expected_source_type":"faq","expected_need_ticket":false,"expected_ticket_category":null,"expected_order_id":null}
+{"case_id":"case_006","question":"今天天气怎么样？","expected_on_topic":"No","expected_source_type":null,"expected_need_ticket":false,"expected_ticket_category":null,"expected_order_id":null}

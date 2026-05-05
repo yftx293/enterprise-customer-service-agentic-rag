@@ -1,0 +1,9 @@
+{
+  "total_cases": 6,
+  "topic_accuracy": 1.0,
+  "source_type_hit_rate": 0.8333,
+  "ticket_generation_accuracy": 1.0,
+  "ticket_category_accuracy": 1.0,
+  "order_lookup_accuracy": 1.0,
+  "average_latency_ms": 8042.08
+}
