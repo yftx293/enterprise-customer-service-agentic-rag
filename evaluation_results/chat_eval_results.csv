@@ -1,0 +1,7 @@
+﻿case_id,question,latency_ms,expected_on_topic,actual_on_topic,topic_hit,expected_source_type,actual_source_type,source_hit,expected_need_ticket,actual_need_ticket,ticket_hit,expected_ticket_category,actual_ticket_category,ticket_category_hit,expected_order_id,actual_order_id,order_hit,answer,error
+case_001,退款多久到账？,11748.08,Yes,Yes,True,policy,policy,True,True,True,True,售后退款,售后退款,True,,,True,退款审核通过后，一般会在1到7个工作日内退回到您的原支付渠道，请耐心等待。具体到账时间可能因银行或支付平台而有所不同。如有疑问，建议创建工单以便进一步处理。,
+case_002,产品部署失败，数据库连接超时怎么办？,7476.68,Yes,Yes,True,product_doc,product_doc,True,True,True,True,技术支持,技术支持,True,,,True,您好！请您先检查以下几点：确认数据库地址是否正确，端口设置是否准确，账号和密码输入无误；确保网络白名单和防火墙配置允许访问。如果问题依旧，请告知我们相关信息以便创建技术支持工单进一步处理。感谢您的配合！,
+case_003,用户投诉客服服务态度不好应该怎么处理？,7284.45,Yes,Yes,True,historical_ticket,,False,True,True,True,客户投诉,客户投诉,True,,,True,非常抱歉给您带来了不愉快的体验。为了更好地了解情况，请提供一下您与客服交流的具体时间以及遇到的问题描述，我们会尽快为您处理并创建工单。同时，感谢您的反馈，我们将持续改进服务质量。如有需要进一步协助的地方，请随时告知。,
+case_004,我的订单ORD10001三天没有发货怎么办？,8444.69,Yes,Yes,True,faq,faq,True,True,True,True,物流催发,物流催发,True,ORD10001,ORD10001,True,我查询到您的订单 ORD10001 当前状态为“已付款，待发货”。订单商品为“企业协作平台专业版”。当前物流状态为“仓库处理中，超过48小时未发货”。您好，如果您的订单ORD10001超过48小时未发货，系统会自动提醒仓库处理。您也可以联系客服创建催发工单，我们会根据订单状态判断是否需要进一步升级处理。请您提供一下购买的商品信息和联系方式，以便我们更好地帮助您。,
+case_005,发票怎么申请？,6789.85,Yes,Yes,True,faq,faq,True,False,False,True,,,True,,,True,您好，您可以在订单详情页点击申请发票，填写发票抬头、税号和接收邮箱。电子发票一般会在1到3个工作日内发送给您。如有其他问题，请告知我。,
+case_006,今天天气怎么样？,4601.0,No,No,True,,,True,False,False,True,,,True,,,True,Please ask a question about customer support so I can help you better.,

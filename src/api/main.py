@@ -16,6 +16,7 @@ from src.services.conversation_log_service import (
     load_conversation_logs,
     save_conversation_log,
 )
+from src.services.knowledge_base_service import ensure_preferred_source_document
 from src.graph.graph import create_workflow
 from src.graph.utils import load_faiss_index
 from src.services.order_service import get_order_by_id, get_order_from_question
@@ -27,7 +28,7 @@ from src.services.ticket_service import (
     save_ticket,
     update_ticket_status,
 )
-
+from src.services.source_router_service import route_source_type
 warnings.filterwarnings("ignore")
 
 
@@ -122,7 +123,13 @@ async def chat(question: Question):
 
         answer_text = state.get("llm_output", "")
         documents = state.get("documents", [])
+        preferred_source_type = route_source_type(question.question)
         order_info = get_order_from_question(question.question)
+        documents = ensure_preferred_source_document(
+        documents=documents,
+        question=question.question,
+        preferred_source_type=preferred_source_type,
+        )
         final_answer = enrich_answer_with_order_info(
         answer_text=answer_text,
         order_info=order_info,
@@ -134,7 +141,10 @@ async def chat(question: Question):
         )
 
         saved_ticket = save_ticket(ticket_result["ticket"])
-        references = build_references(documents)
+        references = build_references(
+        documents=documents,
+        preferred_source_type=preferred_source_type,
+        )
 
         debug_info = {
             "question_valid": state.get("question_valid"),
@@ -159,6 +169,7 @@ async def chat(question: Question):
                 "need_ticket": ticket_result["need_ticket"],
                 "ticket": saved_ticket,
                "references": references,
+                "preferred_source_type": preferred_source_type,
                 "order_info": order_info,
                "debug": debug_info,
                "conversation_log_id": conversation_log["log_id"],
