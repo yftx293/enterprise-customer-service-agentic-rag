@@ -16,8 +16,7 @@ from starlette.responses import FileResponse
 from src.graph.graph import create_workflow
 from src.graph.utils import load_faiss_index
 from src.services.reference_service import build_references
-from src.services.ticket_service import build_ticket
-
+from src.services.ticket_service import build_ticket, load_tickets, save_ticket
 warnings.filterwarnings("ignore")
 
 
@@ -115,12 +114,14 @@ async def chat(question: Question):
             documents=documents,
         )
 
+        saved_ticket = save_ticket(ticket_result["ticket"])
+
         return JSONResponse(
             content={
                 "question": question.question,
                 "answer": answer_text,
                 "need_ticket": ticket_result["need_ticket"],
-                "ticket": ticket_result["ticket"],
+                "ticket": saved_ticket,
                 "references": build_references(documents),
                 "debug": {
                     "question_valid": state.get("question_valid"),
@@ -137,8 +138,23 @@ async def chat(question: Question):
             status_code=500,
             detail="Failed to chat with the customer support agent.",
         )
+@app.get("/tickets")
+async def tickets():
+    """Return all generated customer-service tickets."""
+    try:
+        return JSONResponse(
+            content={
+                "total": len(load_tickets()),
+                "tickets": load_tickets(),
+            }
+        )
 
-
+    except Exception:
+        logger.exception("Failed to load tickets.")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load tickets.",
+        )
 @app.get("/health")
 def health():
     """Health check endpoint."""

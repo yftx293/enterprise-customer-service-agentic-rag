@@ -1,10 +1,19 @@
 """
 Ticket service for enterprise customer support scenarios.
 
-This module contains simple rule-based ticket generation logic.
-Later, it can be upgraded to an LLM-based ticket agent or database-backed
-ticket creation tool.
+This module contains simple rule-based ticket generation and local ticket
+persistence logic. Later, it can be upgraded to an LLM-based ticket agent,
+SQLite/PostgreSQL storage, or an external CRM/ticketing tool.
 """
+
+import json
+import os
+import uuid
+from datetime import datetime
+from typing import Any
+
+
+TICKET_FILE_PATH = os.path.join("data", "tickets.jsonl")
 
 
 def build_ticket(question_text: str, answer_text: str, documents: list) -> dict:
@@ -40,14 +49,50 @@ def build_ticket(question_text: str, answer_text: str, documents: list) -> dict:
             "ticket": None,
         }
 
+    ticket = {
+        "ticket_id": f"TKT-{uuid.uuid4().hex[:8].upper()}",
+        "title": f"{matched_category}：{question_text[:30]}",
+        "category": matched_category,
+        "priority": matched_priority,
+        "summary": f"用户反馈：{question_text}",
+        "suggested_action": "请客服人员结合订单信息、用户身份信息和历史沟通记录进一步核查处理。",
+        "status": "open",
+        "source": "agent_generated",
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
     return {
         "need_ticket": True,
-        "ticket": {
-            "title": f"{matched_category}：{question_text[:30]}",
-            "category": matched_category,
-            "priority": matched_priority,
-            "summary": f"用户反馈：{question_text}",
-            "suggested_action": "请客服人员结合订单信息、用户身份信息和历史沟通记录进一步核查处理。",
-            "source": "agent_generated",
-        },
+        "ticket": ticket,
     }
+
+
+def save_ticket(ticket: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Save ticket to a local JSONL file."""
+
+    if ticket is None:
+        return None
+
+    os.makedirs(os.path.dirname(TICKET_FILE_PATH), exist_ok=True)
+
+    with open(TICKET_FILE_PATH, "a", encoding="utf-8") as file:
+        file.write(json.dumps(ticket, ensure_ascii=False) + "\n")
+
+    return ticket
+def load_tickets() -> list[dict[str, Any]]:
+    """Load all saved tickets from the local JSONL file."""
+
+    if not os.path.exists(TICKET_FILE_PATH):
+        return []
+
+    tickets = []
+
+    with open(TICKET_FILE_PATH, "r", encoding="utf-8") as file:
+        for line in file:
+            line = line.strip()
+            if not line:
+                continue
+
+            tickets.append(json.loads(line))
+
+    return tickets
