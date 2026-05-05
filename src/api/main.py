@@ -5,14 +5,17 @@ This module contains the FastAPI application that serves the RAG Graph API.
 import os
 import warnings
 from contextlib import asynccontextmanager
-
+from src.services.response_service import enrich_answer_with_order_info
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from pydantic import BaseModel
 from starlette.responses import FileResponse
-
+from src.services.conversation_log_service import (
+    load_conversation_logs,
+    save_conversation_log,
+)
 from src.graph.graph import create_workflow
 from src.graph.utils import load_faiss_index
 from src.services.order_service import get_order_by_id, get_order_from_question
@@ -120,29 +123,45 @@ async def chat(question: Question):
         answer_text = state.get("llm_output", "")
         documents = state.get("documents", [])
         order_info = get_order_from_question(question.question)
-
+        final_answer = enrich_answer_with_order_info(
+        answer_text=answer_text,
+        order_info=order_info,
+        )
         ticket_result = build_ticket(
             question_text=question.question,
-            answer_text=answer_text,
+            answer_text=final_answer,
             documents=documents,
         )
 
         saved_ticket = save_ticket(ticket_result["ticket"])
+        references = build_references(documents)
 
+        debug_info = {
+            "question_valid": state.get("question_valid"),
+            "on_topic": state.get("on_topic"),
+            "question_status": state.get("question_status"),
+            "answer_status": state.get("answer_status"),
+        }
+
+        conversation_log = save_conversation_log(
+            question=question.question,
+            answer=final_answer,
+            references=references,
+            need_ticket=ticket_result["need_ticket"],
+            ticket=saved_ticket,
+            order_info=order_info,
+            debug=debug_info,
+        )
         return JSONResponse(
             content={
                 "question": question.question,
-                "answer": answer_text,
+                "answer": final_answer,
                 "need_ticket": ticket_result["need_ticket"],
                 "ticket": saved_ticket,
-                "references": build_references(documents),
+               "references": references,
                 "order_info": order_info,
-                "debug": {
-                    "question_valid": state.get("question_valid"),
-                    "on_topic": state.get("on_topic"),
-                    "question_status": state.get("question_status"),
-                    "answer_status": state.get("answer_status"),
-                },
+               "debug": debug_info,
+               "conversation_log_id": conversation_log["log_id"],
             }
         )
 
@@ -256,7 +275,24 @@ async def get_order(order_id: str):
             status_code=500,
             detail="Failed to load order.",
         )
+@app.get("/logs")
+async def logs():
+    """Return all conversation logs."""
+    try:
+        all_logs = load_conversation_logs()
+        return JSONResponse(
+            content={
+                "total": len(all_logs),
+                "logs": all_logs,
+            }
+        )
 
+    except Exception:
+        logger.exception("Failed to load conversation logs.")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load conversation logs.",
+        )
 
 @app.get("/health")
 def health():
