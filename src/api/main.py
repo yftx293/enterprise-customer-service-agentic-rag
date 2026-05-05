@@ -15,6 +15,7 @@ from starlette.responses import FileResponse
 
 from src.graph.graph import create_workflow
 from src.graph.utils import load_faiss_index
+from src.services.order_service import get_order_by_id, get_order_from_question
 from src.services.reference_service import build_references
 from src.services.ticket_service import (
     build_ticket,
@@ -23,13 +24,17 @@ from src.services.ticket_service import (
     save_ticket,
     update_ticket_status,
 )
+
 warnings.filterwarnings("ignore")
 
 
 class Question(BaseModel):
     question: str
+
+
 class TicketStatusUpdate(BaseModel):
     status: str
+
 
 api_context = {}
 
@@ -105,7 +110,7 @@ async def chat(question: Question):
     Customer-facing chat endpoint.
 
     Compared with /answer, this endpoint returns a cleaner response:
-    answer + ticket draft + formatted references + debug info.
+    answer + ticket draft + formatted references + order info + debug info.
     """
     try:
         graph = api_context["workflow"]
@@ -114,6 +119,7 @@ async def chat(question: Question):
 
         answer_text = state.get("llm_output", "")
         documents = state.get("documents", [])
+        order_info = get_order_from_question(question.question)
 
         ticket_result = build_ticket(
             question_text=question.question,
@@ -130,6 +136,7 @@ async def chat(question: Question):
                 "need_ticket": ticket_result["need_ticket"],
                 "ticket": saved_ticket,
                 "references": build_references(documents),
+                "order_info": order_info,
                 "debug": {
                     "question_valid": state.get("question_valid"),
                     "on_topic": state.get("on_topic"),
@@ -145,14 +152,17 @@ async def chat(question: Question):
             status_code=500,
             detail="Failed to chat with the customer support agent.",
         )
+
+
 @app.get("/tickets")
 async def tickets():
     """Return all generated customer-service tickets."""
     try:
+        all_tickets = load_tickets()
         return JSONResponse(
             content={
-                "total": len(load_tickets()),
-                "tickets": load_tickets(),
+                "total": len(all_tickets),
+                "tickets": all_tickets,
             }
         )
 
@@ -162,6 +172,8 @@ async def tickets():
             status_code=500,
             detail="Failed to load tickets.",
         )
+
+
 @app.get("/tickets/{ticket_id}")
 async def get_ticket(ticket_id: str):
     """Return one generated customer-service ticket by ticket_id."""
@@ -219,6 +231,33 @@ async def patch_ticket_status(ticket_id: str, payload: TicketStatusUpdate):
             status_code=500,
             detail="Failed to update ticket status.",
         )
+
+
+@app.get("/orders/{order_id}")
+async def get_order(order_id: str):
+    """Return one demo order by order_id."""
+    try:
+        order = get_order_by_id(order_id.upper())
+
+        if order is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Order not found: {order_id}",
+            )
+
+        return JSONResponse(content=order)
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Failed to load order.")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load order.",
+        )
+
+
 @app.get("/health")
 def health():
     """Health check endpoint."""
