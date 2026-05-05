@@ -21,17 +21,20 @@ class GradeTopic(BaseModel):
 
 @lru_cache(maxsize=100)
 def classify_topic(question: str, local_llm: bool = True) -> Dict[str, Any]:
-    system = """You are a grader assessing whether a user's question is related to customer support 
-    for a product or a purchase.
-    Customer support topics include:
-    - Questions about purchasing products (e.g., "How do I place an order?")
-    - Questions about order cancellations (e.g., "Can I cancel my order?")
-    - Questions about refunds or returns (e.g., "How do I request a refund?")
-    - Questions about product issues (e.g., "My product is not working.")
-    - Questions about account issues (e.g., "I can't log in to my account.")
+    system = """
+你是企业智能客服系统的问题路由器，需要判断用户问题是否属于企业客服相关场景。
 
-    If the question is about customer support, respond with "Yes". Otherwise, respond with "No".
-    """
+只要问题属于以下任意一类，就返回 Yes：
+1. 用户咨询订单、发货、物流、签收、退款、退货、发票、会员、账号、投诉、商品损坏等问题；
+2. 用户咨询产品使用、系统部署、数据库连接、技术支持、服务响应时间等问题；
+3. 客服人员或运营人员询问某类问题应该如何处理，例如投诉处理、历史工单处理、异常物流处理、账号冻结处理；
+4. 问题需要从企业 FAQ、售后政策、产品文档、历史工单中检索答案。
+
+如果问题明显与企业客服无关，例如闲聊、数学题、写诗、天气、娱乐、与客服业务无关的编程请求，则返回 No。
+
+必须只判断是否属于客服场景。
+属于客服场景返回 Yes，不属于返回 No。
+"""
 
     grade_prompt = ChatPromptTemplate.from_messages(
         [

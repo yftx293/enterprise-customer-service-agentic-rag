@@ -12,7 +12,7 @@ def build_references(documents: list) -> list:
         references.append(
             {
                 "source_id": f"kb-{index}",
-                "source_type": "customer_support_faq",
+                "source_type": doc.get("source_type", "unknown"),
                 "matched_question": doc.get("question", ""),
                 "confidence": "high" if index == 1 else "medium",
             }
