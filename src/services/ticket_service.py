@@ -96,3 +96,45 @@ def load_tickets() -> list[dict[str, Any]]:
             tickets.append(json.loads(line))
 
     return tickets
+def get_ticket_by_id(ticket_id: str) -> dict[str, Any] | None:
+    """Get one ticket by ticket_id."""
+
+    tickets = load_tickets()
+
+    for ticket in tickets:
+        if ticket.get("ticket_id") == ticket_id:
+            return ticket
+
+    return None
+
+
+def update_ticket_status(ticket_id: str, status: str) -> dict[str, Any] | None:
+    """Update ticket status and rewrite the JSONL file."""
+
+    allowed_status = {"open", "processing", "resolved", "closed"}
+
+    if status not in allowed_status:
+        raise ValueError(
+            f"Invalid status: {status}. Allowed values: {sorted(allowed_status)}"
+        )
+
+    tickets = load_tickets()
+    updated_ticket = None
+
+    for ticket in tickets:
+        if ticket.get("ticket_id") == ticket_id:
+            ticket["status"] = status
+            ticket["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            updated_ticket = ticket
+            break
+
+    if updated_ticket is None:
+        return None
+
+    os.makedirs(os.path.dirname(TICKET_FILE_PATH), exist_ok=True)
+
+    with open(TICKET_FILE_PATH, "w", encoding="utf-8") as file:
+        for ticket in tickets:
+            file.write(json.dumps(ticket, ensure_ascii=False) + "\n")
+
+    return updated_ticket

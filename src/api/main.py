@@ -16,13 +16,20 @@ from starlette.responses import FileResponse
 from src.graph.graph import create_workflow
 from src.graph.utils import load_faiss_index
 from src.services.reference_service import build_references
-from src.services.ticket_service import build_ticket, load_tickets, save_ticket
+from src.services.ticket_service import (
+    build_ticket,
+    get_ticket_by_id,
+    load_tickets,
+    save_ticket,
+    update_ticket_status,
+)
 warnings.filterwarnings("ignore")
 
 
 class Question(BaseModel):
     question: str
-
+class TicketStatusUpdate(BaseModel):
+    status: str
 
 api_context = {}
 
@@ -154,6 +161,63 @@ async def tickets():
         raise HTTPException(
             status_code=500,
             detail="Failed to load tickets.",
+        )
+@app.get("/tickets/{ticket_id}")
+async def get_ticket(ticket_id: str):
+    """Return one generated customer-service ticket by ticket_id."""
+    try:
+        ticket = get_ticket_by_id(ticket_id)
+
+        if ticket is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Ticket not found: {ticket_id}",
+            )
+
+        return JSONResponse(content=ticket)
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Failed to load ticket.")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to load ticket.",
+        )
+
+
+@app.patch("/tickets/{ticket_id}/status")
+async def patch_ticket_status(ticket_id: str, payload: TicketStatusUpdate):
+    """Update ticket status."""
+    try:
+        updated_ticket = update_ticket_status(
+            ticket_id=ticket_id,
+            status=payload.status,
+        )
+
+        if updated_ticket is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Ticket not found: {ticket_id}",
+            )
+
+        return JSONResponse(content=updated_ticket)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("Failed to update ticket status.")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update ticket status.",
         )
 @app.get("/health")
 def health():
