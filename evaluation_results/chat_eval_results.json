@@ -2,7 +2,7 @@
   {
     "case_id": "case_001",
     "question": "退款多久到账？",
-    "latency_ms": 7225.9,
+    "latency_ms": 7654.45,
     "expected_on_topic": "Yes",
     "actual_on_topic": "Yes",
     "topic_hit": true,
@@ -24,7 +24,7 @@
   {
     "case_id": "case_002",
     "question": "产品部署失败，数据库连接超时怎么办？",
-    "latency_ms": 7385.24,
+    "latency_ms": 7401.81,
     "expected_on_topic": "Yes",
     "actual_on_topic": "Yes",
     "topic_hit": true,
@@ -46,7 +46,7 @@
   {
     "case_id": "case_003",
     "question": "用户投诉客服服务态度不好应该怎么处理？",
-    "latency_ms": 6486.74,
+    "latency_ms": 6887.79,
     "expected_on_topic": "Yes",
     "actual_on_topic": "Yes",
     "topic_hit": true,
@@ -68,7 +68,7 @@
   {
     "case_id": "case_004",
     "question": "我的订单ORD10001三天没有发货怎么办？",
-    "latency_ms": 8283.13,
+    "latency_ms": 7551.92,
     "expected_on_topic": "Yes",
     "actual_on_topic": "Yes",
     "topic_hit": true,
@@ -90,7 +90,7 @@
   {
     "case_id": "case_005",
     "question": "发票怎么申请？",
-    "latency_ms": 6885.02,
+    "latency_ms": 7191.75,
     "expected_on_topic": "Yes",
     "actual_on_topic": "Yes",
     "topic_hit": true,
@@ -112,7 +112,7 @@
   {
     "case_id": "case_006",
     "question": "今天天气怎么样？",
-    "latency_ms": 4748.19,
+    "latency_ms": 4690.7,
     "expected_on_topic": "No",
     "actual_on_topic": "No",
     "topic_hit": true,

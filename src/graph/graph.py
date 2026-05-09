@@ -27,7 +27,7 @@ from src.graph.state import AgentState
 from src.graph.topic_check_node import topic_classifier
 from src.graph.utils import load_faiss_index
 
-set_debug(True)
+set_debug(False)
 
 
 def create_workflow(retriever):

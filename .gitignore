@@ -33,3 +33,18 @@ build/
 /.vscode
 /logs
 /.ruff_cache
+# Local environment
+.env
+
+# Runtime generated data
+data/orders.db
+data/tickets.jsonl
+data/conversation_logs.jsonl
+data/indexes/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local logs
+*.log

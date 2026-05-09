@@ -5,5 +5,5 @@
   "ticket_generation_accuracy": 1.0,
   "ticket_category_accuracy": 1.0,
   "order_lookup_accuracy": 1.0,
-  "average_latency_ms": 6835.7
+  "average_latency_ms": 6896.4
 }
